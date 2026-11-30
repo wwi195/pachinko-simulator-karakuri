@@ -634,6 +634,15 @@ function tenThousandYenSpins() {
   return game.spinRate * 10;
 }
 
+// ---- 理論出玉率（＝千円あたり回転数 ÷ ボーダー）----
+// 等価・実質出玉ベース。100%を超えれば理論上プラス、下回れば理論上マイナス
+const BORDER_SPIN_RATE = 16.8;
+function theoryRateHtml(rate = game.spinRate) {
+  const pct = rate / BORDER_SPIN_RATE * 100;
+  const cls = pct >= 100 ? 'plus' : 'minus';
+  return `<p class="theory-rate">理論出玉率 <b class="${cls}">約${pct.toFixed(1)}%</b><span>（ボーダー 約${BORDER_SPIN_RATE.toFixed(1)}回転）</span></p>`;
+}
+
 function spinRateOptionsHtml() {
   return SPIN_RATE_OPTIONS.map((rate) => {
     const note = rate === DEFAULT_SPIN_RATE ? '（ボーダー）' : '';
@@ -780,6 +789,7 @@ function buildScreen(state) {
           <span class="spin-rate-label">1000円あたりの回転数</span>
           <select class="spin-rate-select" onchange="handleSpinRateChange(this.value)">${spinRateOptionsHtml()}</select>
         </div>
+        ${theoryRateHtml()}
         <div class="auto-spin-btns">
           <div class="auto-spin-wrap">
             <button class="btn-auto" onclick="autoSpin(${Math.round(tenThousandYenSpins())})">1万円分回す</button>

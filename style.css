@@ -831,3 +831,10 @@ body {
   .hold.hit-new, .hit-ripple .ring { animation: none; }
   .hit-ripple { display: none; }
 }
+
+/* 理論出玉率（千円あたり回転数の下に表示） */
+.theory-rate { margin: -6px 0 0; text-align: center; font-size: 13px; color: #777; }
+.theory-rate b { font-size: 17px; margin: 0 2px; }
+.theory-rate b.plus { color: #2e9e5b; }
+.theory-rate b.minus { color: #d24141; }
+.theory-rate span { font-size: 11px; color: #999; }
