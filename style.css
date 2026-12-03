@@ -838,3 +838,16 @@ body {
 .theory-rate b.plus { color: #2e9e5b; }
 .theory-rate b.minus { color: #d24141; }
 .theory-rate span { font-size: 11px; color: #999; }
+
+/* ---- ST中のボタン：上段 1回転・高速消化／下段 10回転・スキップ ---- */
+.rush-spin-btns.grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 320px; }
+.rush-spin-btns.grid4 .btn-rush-spin { width: 100%; }
+/* 高速消化中：残り回数が光りながら流れるように減っていく */
+.fast-skipping #st-remaining-num { display: inline-block; min-width: 1.6em; text-align: center; filter: drop-shadow(0 0 8px currentColor); animation: fast-skip-shake 0.12s linear infinite; }
+.fast-skipping .rush-spin-btns.grid4::before {
+  content: '高速消化中…'; grid-column: 1 / -1; text-align: center; font-size: 14px; font-weight: bold; letter-spacing: 2px;
+  color: #ff9900; animation: fast-skip-blink 0.5s steps(2) infinite;
+}
+@keyframes fast-skip-shake { 0% { transform: translateY(-2px); } 50% { transform: translateY(2px); } 100% { transform: translateY(-2px); } }
+@keyframes fast-skip-blink { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .fast-skipping #st-remaining-num, .fast-skipping .rush-spin-btns.grid4::before { animation: none; } }
