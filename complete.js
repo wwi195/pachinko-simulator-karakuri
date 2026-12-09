@@ -225,6 +225,60 @@ const Complete = (() => {
   };
 })();
 
+// ---- 退店の確認（全機種共通・2026-12-09 オーナー指示） ----
+// 「退店する」「退店」ボタンを押したら、「退店しますか？」を1回はさむ。
+// 各機種の退店処理（handleTaiten / doRetire など）には手を入れず、クリックを先に受け取って確認する。
+const TaitenConfirm = (() => {
+  if (typeof document === 'undefined') return null;
+  const LABEL = /^退店(する)?$/;
+  let box = null;
+  function injectStyle() {
+    if (document.getElementById('taiten-confirm-style')) return;
+    const st = document.createElement('style');
+    st.id = 'taiten-confirm-style';
+    st.textContent = `
+#taiten-confirm{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.6);padding:24px;font-family:inherit;}
+#taiten-confirm .tc-card{background:#1b1b1b;color:#fff;border:1px solid #555;border-radius:14px;
+  padding:22px 20px;max-width:320px;width:100%;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5);}
+#taiten-confirm .tc-q{font-size:20px;font-weight:900;margin-bottom:6px;}
+#taiten-confirm .tc-sub{font-size:13px;color:#bbb;margin-bottom:18px;}
+#taiten-confirm .tc-btns{display:flex;gap:10px;}
+#taiten-confirm button{flex:1;font-size:16px;font-weight:900;padding:12px 0;border-radius:10px;cursor:pointer;
+  border:1px solid #666;background:#2a2a2a;color:#fff;}
+#taiten-confirm button.tc-yes{background:#c0392b;border-color:#e74c3c;}
+`;
+    document.head.appendChild(st);
+  }
+  function close() { if (box) box.remove(); box = null; }
+  function ask(onYes) {
+    injectStyle();
+    close();
+    box = document.createElement('div');
+    box.id = 'taiten-confirm';
+    box.setAttribute('role', 'dialog');
+    box.innerHTML = `<div class="tc-card"><div class="tc-q">退店しますか？</div>
+      <div class="tc-sub">退店すると、この遊技は終了して結果画面に進みます。</div>
+      <div class="tc-btns"><button type="button" class="tc-no">やめる</button>
+      <button type="button" class="tc-yes">退店する</button></div></div>`;
+    box.querySelector('.tc-no').addEventListener('click', e => { e.stopPropagation(); close(); });
+    box.querySelector('.tc-yes').addEventListener('click', e => { e.stopPropagation(); close(); onYes(); });
+    box.addEventListener('click', e => { if (e.target === box) close(); });
+    document.body.appendChild(box);
+  }
+  document.addEventListener('click', e => {
+    const b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!b || (box && box.contains(b))) return;
+    if (b.dataset.taitenOk === '1') { delete b.dataset.taitenOk; return; }
+    const label = (b.textContent || '').replace(/\s/g, '');
+    if (!LABEL.test(label)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    ask(() => { b.dataset.taitenOk = '1'; b.click(); });
+  }, true);
+  return { ask, close };
+})();
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { COMPLETE_TARGET, COMPLETE_NOTICE_AT, COMPLETE_BONUS_CAP, createCompleteTracker };
 }
